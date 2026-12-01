@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GridIcon, OrdersIcon, SettingsIcon, StarIcon, UserIcon } from "./icons";
 import { BrandMark } from "./brand-mark";
+import { ModernSelect } from "./modern-select";
 
 type Row = Record<string, unknown> & { id: string };
 type AdminData = { applications: Row[]; artists: Row[]; artworks: Row[]; orders: Row[]; feedback: Row[] };
@@ -72,7 +73,7 @@ function AdminOrders({ rows, action }: { rows: Row[]; action: (name: string, id:
 }
 
 function AdminSellers({ rows, action }: { rows: Row[]; action: (name: string, id: string, value?: number | boolean | string) => Promise<void> }) {
-  return <div className="admin-card"><div className="panel-heading"><div><p className="eyebrow">{rows.length} APPROVED ARTISTS</p><h2>Artist controls</h2></div></div>{rows.length ? rows.map((item) => <div className="seller-admin-row" key={item.id}><span>{text(item.displayName).split(" ").map((part) => part[0]).join("").slice(0, 2)}</span><div><strong>{text(item.displayName)}</strong><small>{text(item.email)}{item.whatsapp ? ` · WhatsApp ${text(item.whatsapp)}` : ""} · {Number(item.reviewCount ?? 0)} reviews</small></div><label>Art limit<select value={Number(item.artworkLimit ?? 10)} onChange={(event) => action("artist-limit", item.id, Number(event.target.value))}><option>10</option><option>15</option><option>20</option></select></label><button onClick={() => action("block-artist", item.id, !item.blocked)}>{item.blocked ? "Unblock" : "Block"}</button><button className="reject" onClick={() => confirm("Permanently delete this artist account?") && action("delete-artist", item.id)}>Delete</button></div>) : <p>No approved artists yet.</p>}</div>;
+  return <div className="admin-card"><div className="panel-heading"><div><p className="eyebrow">{rows.length} APPROVED ARTISTS</p><h2>Artist controls</h2></div></div>{rows.length ? rows.map((item) => <div className="seller-admin-row" key={item.id}><span>{text(item.displayName).split(" ").map((part) => part[0]).join("").slice(0, 2)}</span><div><strong>{text(item.displayName)}</strong><small>{text(item.email)}{item.whatsapp ? ` · WhatsApp ${text(item.whatsapp)}` : ""} · {Number(item.reviewCount ?? 0)} reviews</small></div><div className="admin-limit-select"><span>Art limit</span><ModernSelect value={Number(item.artworkLimit ?? 10)} onValueChange={(value) => action("artist-limit", item.id, Number(value))} ariaLabel={`Artwork limit for ${text(item.displayName)}`} options={[10, 15, 20].map((value) => ({ value: String(value), label: String(value) }))}/></div><button onClick={() => action("block-artist", item.id, !item.blocked)}>{item.blocked ? "Unblock" : "Block"}</button><button className="reject" onClick={() => confirm("Permanently delete this artist account?") && action("delete-artist", item.id)}>Delete</button></div>) : <p>No approved artists yet.</p>}</div>;
 }
 
 function AdminFeedback({ rows, action }: { rows: Row[]; action: (name: string, id: string, value?: string) => Promise<void> }) {

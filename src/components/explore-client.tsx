@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArtCard } from "./art-card";
-import { ChevronDownIcon, FilterIcon, SearchIcon, XIcon } from "./icons";
+import { FilterIcon, SearchIcon, XIcon } from "./icons";
+import { ModernSelect } from "./modern-select";
 import { categories } from "@/lib/data";
 import { useArtworks } from "@/hooks/use-artworks";
 
@@ -42,14 +43,14 @@ export function ExploreClient() {
     <div className="discovery-toolbar">
       <label className="discovery-search"><SearchIcon size={20}/><span className="sr-only">Search artworks</span><input value={queryText} onChange={(event) => setQueryText(event.target.value)} placeholder="Search art, artist or medium"/>{queryText && <button type="button" onClick={() => setQueryText("")} aria-label="Clear search"><XIcon size={16}/></button>}</label>
       <div className="discovery-actions">
-        <label className="sort-menu"><span>Sort by</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort artwork"><option value="featured">Featured</option><option value="low">Price: low first</option><option value="high">Price: high first</option><option value="rating">Highest rated</option></select><ChevronDownIcon size={16}/></label>
+        <ModernSelect className="sort-menu" label="Sort by" ariaLabel="Sort artwork" value={sort} onValueChange={setSort} options={[{ value: "featured", label: "Featured" }, { value: "low", label: "Price: low first" }, { value: "high", label: "Price: high first" }, { value: "rating", label: "Highest rated" }]}/>
         <button type="button" className={`filters-menu-button ${filtersOpen ? "active" : ""}`} onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}><FilterIcon size={18}/> Filters</button>
         <button type="button" className="toolbar-clear" onClick={resetAll}>Reset</button>
       </div>
       {filtersOpen && <div className="filters-dropdown"><div className="filters-dropdown-grid">
-        <label><span>Artwork size</span><select value={size} onChange={(event) => setSize(event.target.value)}><option>All sizes</option><option>A3</option><option value="60">Medium</option><option value="75">Statement</option></select></label>
-        <label><span>Medium</span><select value={medium} onChange={(event) => setMedium(event.target.value)}><option>All media</option><option>Graphite</option><option>Acrylic</option><option>Watercolour</option><option>Digital</option></select></label>
-        <label><span>Delivery</span><select value={delivery} onChange={(event) => setDelivery(event.target.value)}><option>All delivery</option><option>Free</option><option>Cash on delivery</option><option>Global</option></select></label>
+        <ModernSelect label="Artwork size" value={size} onValueChange={setSize} options={[{ value: "All sizes", label: "All sizes" }, { value: "A3", label: "A3" }, { value: "60", label: "Medium" }, { value: "75", label: "Statement" }]}/>
+        <ModernSelect label="Medium" value={medium} onValueChange={setMedium} options={[{ value: "All media", label: "All media" }, { value: "Graphite", label: "Graphite" }, { value: "Acrylic", label: "Acrylic" }, { value: "Watercolour", label: "Watercolour" }, { value: "Digital", label: "Digital" }]}/>
+        <ModernSelect label="Delivery" value={delivery} onValueChange={setDelivery} options={[{ value: "All delivery", label: "All delivery" }, { value: "Free", label: "Free" }, { value: "Cash on delivery", label: "Cash on delivery" }, { value: "Global", label: "Global" }]}/>
       </div><div className="filters-dropdown-foot"><button type="button" onClick={resetAll}>Clear filters</button><button type="button" className="button primary" onClick={() => setFiltersOpen(false)}>Show {visible.length} works</button></div></div>}
     </div>
     <div className="results-line"><p><strong>{visible.length}</strong> original works</p><span>{source === "error" ? "Could not connect to Firebase" : source === "loading" ? "Loading live listings…" : "Live artist listings"}</span></div>

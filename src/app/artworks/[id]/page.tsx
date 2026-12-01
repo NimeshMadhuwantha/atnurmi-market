@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtCard } from "@/components/art-card";
-import { ImagePlaceholder } from "@/components/image-placeholder";
 import { ProductActions } from "@/components/product-actions";
+import { ProductGallery } from "@/components/product-gallery";
 import { ArrowIcon, CheckIcon, PackageIcon, StarIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/data";
 import { getArtworkImages, getPublishedArtwork, listApprovedArtistReviews, listPublishedArtworks } from "@/lib/firestore-rest";
@@ -39,10 +38,7 @@ export default async function ArtworkPage({ params }: PageProps<"/artworks/[id]"
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}/>
     <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href="/explore">Explore</Link><ArrowIcon size={14}/><span>{art.category}</span></nav>
     <section className="product-hero">
-      <div className="product-gallery">
-        <div className="product-primary-image">{images[0] ? <Image src={images[0]} alt={`${art.name} by ${art.artist}`} fill priority unoptimized={images[0].startsWith("data:")} sizes="(max-width: 900px) 100vw, 58vw"/> : <ImagePlaceholder label={art.name} tone={art.tone}/>}</div>
-        {images.length > 1 && <div className="product-thumbnails">{images.slice(1, 4).map((image, index) => <div key={image} className="product-thumb"><Image src={image} alt={`${art.name}, additional view ${index + 2}`} fill unoptimized={image.startsWith("data:")} sizes="180px"/></div>)}</div>}
-      </div>
+      <ProductGallery images={images} name={art.name} artist={art.artist} tone={art.tone}/>
       <div className="product-info">
         <p className="eyebrow">{art.category} · ORIGINAL WORK</p>
         <h1>{art.name}</h1>

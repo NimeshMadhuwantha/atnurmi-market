@@ -7,6 +7,7 @@ import { CameraIcon, CheckIcon, EditIcon, TrashIcon, XIcon } from "./icons";
 import type { Artwork } from "@/lib/data";
 import { optimizeArtworkDataUrl, optimizeThumbnailDataUrl } from "@/lib/image-optimizer";
 import { useApp } from "./app-provider";
+import { ModernSelect } from "./modern-select";
 
 const deliveryChoices = ["Cash on delivery", "After full payment", "Global delivery", "Free delivery"];
 type ManagedArtwork = Artwork & { deliveryOptions: string[]; deliveryCharge: number };
@@ -246,7 +247,7 @@ export function ArtManager() {
               : images.filter(Boolean).length > 0 && <p className="image-status" role="status">Main image ready{images.filter(Boolean).length > 1 ? ` · ${images.filter(Boolean).length - 1} optional detail image${images.filter(Boolean).length > 2 ? "s" : ""} ready` : ""}.</p>}
             <div className="form-grid">
               <label className="full">Artwork name<input name="name" required defaultValue={editing?.name}/></label>
-              <label>Category<select name="category" required defaultValue={editing?.category ?? "Canvas Art"}><option>Canvas Art</option><option>Watercolour</option><option>Colour Pencil</option><option>Pencil Art</option><option>Graphic Art</option><option>Digital Art</option></select></label>
+              <div className="select-field"><span>Category</span><ModernSelect name="category" required defaultValue={editing?.category ?? "Canvas Art"} ariaLabel="Artwork category" options={["Canvas Art", "Watercolour", "Colour Pencil", "Pencil Art", "Graphic Art", "Digital Art"].map((value) => ({ value, label: value }))}/></div>
               <label>Size<input name="size" required placeholder="e.g. 60 × 45 cm" defaultValue={editing?.size}/></label>
               <label>Medium<input name="medium" required placeholder="e.g. Acrylic on canvas" defaultValue={editing?.medium}/></label>
               <label>Materials<input name="materials" required defaultValue={editing?.materials}/></label>

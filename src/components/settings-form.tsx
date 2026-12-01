@@ -37,7 +37,7 @@ const blankProfile = (): Profile => ({
 });
 
 export function SettingsForm() {
-  const { user, role, accountRole, theme, toggleTheme, logOut, setAuthOpen, updateProfile } = useApp();
+  const { user, role, accountRole, toggleTheme, logOut, setAuthOpen, updateProfile } = useApp();
   const [profile, setProfile] = useState<Profile>(blankProfile);
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   const [deleteText, setDeleteText] = useState("");
@@ -203,7 +203,7 @@ export function SettingsForm() {
             {message && messageLocation === "address" && <p className="image-status full" role="status">{message}</p>}
           </div>
         </section>
-        <section id="appearance" className="settings-card"><div className="settings-title"><div><p className="eyebrow">MAKE IT YOURS</p><h2>Appearance</h2></div></div><button className="theme-choice" onClick={toggleTheme}>{theme === "dark" ? <MoonIcon size={25}/> : <SunIcon size={25}/>}<span><strong>{theme === "dark" ? "Dark mode" : "Light mode"}</strong><small>Switch appearance</small></span><i className="switch active"/></button></section>
+        <section id="appearance" className="settings-card"><div className="settings-title"><div><p className="eyebrow">MAKE IT YOURS</p><h2>Appearance</h2></div></div><button className="theme-choice" onClick={toggleTheme}><span className="theme-icon theme-icon-sun"><SunIcon size={25}/></span><span className="theme-icon theme-icon-moon"><MoonIcon size={25}/></span><span><strong><span className="theme-copy theme-copy-dark">Dark mode</span><span className="theme-copy theme-copy-light">Light mode</span></strong><small>Switch appearance</small></span><i className="switch"/></button></section>
         <section id="security" className="settings-card danger-card"><div><p className="eyebrow">ACCOUNT & SECURITY</p><h2>Session controls</h2></div><button className="button outline" onClick={() => setConfirm("logout")}>Log out</button><button className="button danger" onClick={() => setConfirm("delete")}><TrashIcon size={17}/> Delete account</button></section>
       </div>
     </div>
