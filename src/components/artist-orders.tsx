@@ -46,7 +46,7 @@ export function ArtistOrders() {
   const active = orders.filter((item) => !["delivered", "received", "cancelled"].includes(item.status));
 
   return <main className="page-main account-page studio-page artist-orders-page">
-    <header className="account-header studio-page-header"><div><p className="eyebrow">ARTIST STUDIO</p><h1>Order management</h1><p>Keep every collector informed from confirmation through delivery.</p></div><span><i/> Order desk online</span></header>
+    <header className="account-header studio-page-header"><div className="studio-page-heading"><p className="eyebrow">ARTIST STUDIO</p><h1>Order management</h1><p>Keep every collector informed from confirmation through delivery.</p></div><span className="studio-live-badge"><i/> Order desk online</span></header>
     <section className="section studio-orders-section">
       <div className="mini-stats studio-mini-stats"><div><span><i><OrdersIcon size={18}/></i> Active</span><strong>{active.length}</strong><p>Orders in progress</p></div><div><span><i><PackageIcon size={18}/></i> Awaiting dispatch</span><strong>{orders.filter((item) => item.status === "processing").length}</strong><p>Ready for the next step</p></div><div><span><i><CheckIcon size={18}/></i> Delivered</span><strong>{orders.filter((item) => ["delivered", "received"].includes(item.status)).length}</strong><p>Completed handovers</p></div><div><span><i><StarIcon size={18}/></i> Order value</span><strong>{formatPrice(orders.reduce((sum, item) => sum + item.total, 0))}</strong><p>Total marketplace value</p></div></div>
       {error && <p className="admin-error">{error}</p>}
