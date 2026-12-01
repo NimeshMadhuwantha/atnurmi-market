@@ -132,6 +132,8 @@ export async function POST(request: Request) {
     if (user.role !== "artist") return NextResponse.json({ error: "Artist approval is required." }, { status: 403 });
     const artist = await approvedArtist(user.uid);
     if (!artist) return NextResponse.json({ error: "This artist account is unavailable." }, { status: 403 });
+    const settings = await adminDb.collection("system").doc("marketplace").get();
+    if (settings.data()?.allowNewListings === false) return NextResponse.json({ error: "New artwork publishing is temporarily paused by the administrator." }, { status: 503 });
 
     const body = await request.json() as Record<string, unknown>;
     const listing = listingFrom(body);

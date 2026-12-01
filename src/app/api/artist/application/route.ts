@@ -9,6 +9,8 @@ export async function POST(request: Request) {
   try {
     const user = await requireFirebaseUser(request);
     if (user.role === "artist") return NextResponse.json({ error: "This account already has artist access." }, { status: 409 });
+    const settings = await adminDb.collection("system").doc("marketplace").get();
+    if (settings.data()?.applicationsOpen === false) return NextResponse.json({ error: "New artist applications are temporarily paused." }, { status: 503 });
     const body = await request.json() as Record<string, unknown>;
     const fullName = String(body.fullName ?? "").trim();
     const dateOfBirth = String(body.dateOfBirth ?? "");

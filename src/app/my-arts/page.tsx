@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
 import { ArtManager } from "@/components/art-manager";
 export const metadata: Metadata = { title: "My Art", robots: { index:false,follow:false } };
-export default function MyArtsPage(){return <main className="page-main account-page"><header className="account-header"><p className="eyebrow">ARTIST STUDIO</p><h1>My artwork</h1><p>Create, edit, and monitor the work available in the marketplace.</p></header><section className="section"><ArtManager/></section></main>}
+export default function MyArtsPage(){return <main className="page-main account-page studio-page"><header className="account-header studio-page-header"><div><p className="eyebrow">ARTIST STUDIO</p><h1>My artwork</h1><p>Create, edit, and monitor every original available in your marketplace collection.</p></div><span><i/> Live collection</span></header><section className="section studio-manager-section"><ArtManager/></section></main>}
 

@@ -35,10 +35,18 @@ async function recalculateArtistRating(uid: string) {
 export async function GET() {
   if (!await isAdminRequest()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   try {
-    const [applications, artists, artworks, orders, feedback] = await Promise.all([
+    const [applications, artists, artworks, orders, feedback, settingsSnapshot] = await Promise.all([
       rows("artistApplications"), rows("artists"), rows("artworks"), rows("orders"), rows("feedback"),
+      adminDb.collection("system").doc("marketplace").get(),
     ]);
-    return NextResponse.json({ applications, artists, artworks, orders, feedback });
+    return NextResponse.json({
+      applications, artists, artworks, orders, feedback,
+      settings: {
+        applicationsOpen: settingsSnapshot.data()?.applicationsOpen !== false,
+        allowNewListings: settingsSnapshot.data()?.allowNewListings !== false,
+        defaultArtworkLimit: Number(settingsSnapshot.data()?.defaultArtworkLimit ?? 10),
+      },
+    });
   } catch (error) {
     console.error("Admin marketplace read failed", error);
     return NextResponse.json({ error: "Firebase Admin is not configured or Firestore is unavailable." }, { status: 503 });
@@ -46,7 +54,7 @@ export async function GET() {
 }
 
 type ActionBody = {
-  action?: "approve-artist" | "decline-artist" | "block-artist" | "delete-artist" | "artist-limit" | "approve-feedback" | "edit-feedback" | "delete-feedback" | "delete-order";
+  action?: "approve-artist" | "decline-artist" | "block-artist" | "delete-artist" | "artist-limit" | "approve-feedback" | "edit-feedback" | "delete-feedback" | "delete-order" | "hide-artwork" | "enable-artwork" | "delete-artwork" | "system-setting";
   id?: string;
   value?: number | boolean | string;
 };
@@ -68,6 +76,8 @@ export async function POST(request: Request) {
 
       if (body.action === "approve-artist") {
         const user = await adminAuth.getUser(uid);
+        const settings = await adminDb.collection("system").doc("marketplace").get();
+        const defaultArtworkLimit = [10, 15, 20].includes(Number(settings.data()?.defaultArtworkLimit)) ? Number(settings.data()?.defaultArtworkLimit) : 10;
         const batch = adminDb.batch();
         batch.set(adminDb.collection("artists").doc(uid), {
           displayName: application.fullName,
@@ -76,7 +86,7 @@ export async function POST(request: Request) {
           whatsapp: application.whatsapp,
           location: application.location ?? "Sri Lanka",
           specialties: application.specialties ?? ["Original Art"],
-          rating: 0, reviewCount: 0, artworkLimit: 10, blocked: false,
+          rating: 0, reviewCount: 0, artworkLimit: defaultArtworkLimit, blocked: false,
           status: "provisioning", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
         }, { merge: true });
         batch.set(adminDb.collection("artistPrivate").doc(uid), {
@@ -134,6 +144,27 @@ export async function POST(request: Request) {
       await recalculateArtistRating(String(feedback.data()?.artistId ?? ""));
     } else if (body.action === "delete-order") {
       await adminDb.collection("orders").doc(body.id).delete();
+    } else if (body.action === "hide-artwork" || body.action === "enable-artwork") {
+      const ref = adminDb.collection("artworks").doc(body.id);
+      const artwork = await ref.get();
+      if (!artwork.exists) return NextResponse.json({ error: "Artwork not found." }, { status: 404 });
+      if (body.action === "enable-artwork") {
+        const artist = await adminDb.collection("artists").doc(String(artwork.data()?.artistId ?? "")).get();
+        if (!artist.exists || artist.data()?.blocked) return NextResponse.json({ error: "Unblock the artist before enabling this artwork." }, { status: 409 });
+      }
+      await ref.update({ status: body.action === "hide-artwork" ? "hidden" : "published", updatedAt: FieldValue.serverTimestamp() });
+    } else if (body.action === "delete-artwork") {
+      const batch = adminDb.batch();
+      batch.delete(adminDb.collection("artworks").doc(body.id));
+      batch.delete(adminDb.collection("artworkImages").doc(body.id));
+      await batch.commit();
+    } else if (body.action === "system-setting") {
+      const allowed = ["applicationsOpen", "allowNewListings", "defaultArtworkLimit"];
+      if (!allowed.includes(body.id)) return NextResponse.json({ error: "Unknown system setting." }, { status: 400 });
+      if (body.id !== "defaultArtworkLimit" && typeof body.value !== "boolean") return NextResponse.json({ error: "Invalid system setting value." }, { status: 400 });
+      const value = body.id === "defaultArtworkLimit" ? Number(body.value) : Boolean(body.value);
+      if (body.id === "defaultArtworkLimit" && ![10, 15, 20].includes(Number(value))) return NextResponse.json({ error: "Invalid default artwork limit." }, { status: 400 });
+      await adminDb.collection("system").doc("marketplace").set({ [body.id]: value, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {

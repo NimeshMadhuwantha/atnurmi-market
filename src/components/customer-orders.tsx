@@ -105,12 +105,12 @@ export function CustomerOrders() {
     <header className="account-header orders-header">
       <div><p className="eyebrow">YOUR COLLECTION</p><h1>Orders</h1><p>Follow every original from the artist&apos;s studio to your door.</p></div>
       <div className="order-header-actions">
-        <Link href="/cart" className="order-shortcut"><span><CartIcon size={20}/></span><div><small>Ready to order?</small><strong>Go to cart</strong></div><ArrowIcon size={17}/></Link>
-        <Link href="/wishlist" className="order-shortcut"><span><HeartIcon size={20}/></span><div><small>Saved pieces</small><strong>View wishlist</strong></div><ArrowIcon size={17}/></Link>
+        <Link href="/cart" className="order-shortcut"><span><CartIcon size={20}/></span><div><small>Ready to order?</small><strong>Go to cart</strong></div></Link>
+        <Link href="/wishlist" className="order-shortcut"><span><HeartIcon size={20}/></span><div><small>Saved pieces</small><strong>View wishlist</strong></div></Link>
       </div>
     </header>
     <section className="orders-overview">
-      {!user ? <article className="order-empty-row"><PackageIcon size={38}/><div><h2>Sign in to see your orders.</h2><button className="button primary" onClick={() => setAuthOpen(true)}>Continue with Google</button></div></article>
+      {!user ? <article className="order-empty-row signed-out-order"><div className="empty-icon"><PackageIcon size={34}/></div><div className="order-empty-copy"><p className="eyebrow">PRIVATE COLLECTION</p><h2>Sign in to see your orders.</h2><p>Use your Google account to securely follow purchases and delivery updates.</p></div><div className="order-empty-action"><span>SECURE ACCESS</span><p>Your collection is connected to your account.</p><button className="button primary" onClick={() => setAuthOpen(true)}>Continue with Google</button></div></article>
         : orders.length ? <div className="table-card">{error && <p className="admin-error">{error}</p>}<div className="table-row table-head"><span>Order</span><span>Artwork</span><span>Total</span><span>Status</span><span>Action</span></div>{orders.map((order) => <div className="table-row" key={order.id}><span>#{order.id.slice(0, 8)}</span><span>{order.artworkName}</span><span>{formatPrice(order.total)}</span><span>{order.status}</span><span>{order.status === "delivered" && <button className="approve" onClick={() => void received(order)}>Mark received</button>}{order.status === "received" && !order.feedbackSubmitted && <button className="approve" onClick={() => void feedback(order)}>Give feedback</button>}{order.feedbackSubmitted && "Feedback pending review"}</span></div>)}</div>
           : <article className="order-empty-row"><div className="empty-icon"><PackageIcon size={38}/></div><div className="order-empty-copy"><p className="eyebrow">NOTHING ON THE WAY — YET</p><h2>Your first original is waiting to be found.</h2><p>Real orders and delivery updates will appear here.</p></div><div className="order-empty-action"><Link href="/explore" className="button primary large">Explore original art <ArrowIcon size={18}/></Link></div></article>}
     </section>
