@@ -7,6 +7,7 @@ import { CameraIcon, CheckIcon, EditIcon, TrashIcon, XIcon } from "./icons";
 import type { Artwork } from "@/lib/data";
 import { optimizeArtworkDataUrl, optimizeThumbnailDataUrl } from "@/lib/image-optimizer";
 import { useApp } from "./app-provider";
+import { ModernSelect } from "./modern-select";
 
 const deliveryChoices = ["Cash on delivery", "After full payment", "Global delivery", "Free delivery"];
 type ManagedArtwork = Artwork & { deliveryOptions: string[]; deliveryCharge: number };
@@ -233,7 +234,7 @@ export function ArtManager() {
   if (accountRole !== "artist") return <div className="empty-state"><h2>Artist approval required</h2><p>Submit your artist request from the About Us page. Approved access appears on this same Google account.</p></div>;
 
   return <>
-    <div className="manager-bar"><div><strong>{artworks.length}</strong><span>live artwork listings</span></div><button className="button primary" onClick={startCreate}>+ Add new artwork</button></div>
+    <div className="manager-bar studio-manager-bar"><div className="manager-bar-title"><span><CameraIcon size={21}/></span><div><strong>Studio collection</strong><small>Manage the artwork collectors can discover.</small></div></div><div className="manager-bar-actions"><span><strong>{artworks.length}</strong> live listing{artworks.length === 1 ? "" : "s"}</span><button className="button primary" onClick={startCreate}>Add new artwork</button></div></div>
     {error && !open && <p className="admin-error">{error}</p>}
     {loading ? <div className="empty-state compact-state"><h2>Loading your artwork…</h2></div> : artworks.length ? <div className="art-grid manage-grid">{artworks.map((art) => <div className="managed-card" key={art.id}><ArtCard art={art} compact variant="artist"/><div className="managed-actions"><button onClick={() => void startEdit(art)}><EditIcon size={16}/> Edit listing</button><button className="danger-action icon-delete-action" onClick={() => setPendingDelete(art)} aria-label={`Delete ${art.name}`} title="Delete artwork"><TrashIcon size={17}/></button></div></div>)}</div> : <div className="empty-state"><h2>No artwork listed yet.</h2><p>Your first published artwork will appear here and in Explore Arts.</p></div>}
     {open && <div className="modal-backdrop form-backdrop"><section className="art-form-modal"><button className="icon-button modal-close" onClick={closeForm} aria-label="Close artwork form"><XIcon/></button>
@@ -246,7 +247,7 @@ export function ArtManager() {
               : images.filter(Boolean).length > 0 && <p className="image-status" role="status">Main image ready{images.filter(Boolean).length > 1 ? ` · ${images.filter(Boolean).length - 1} optional detail image${images.filter(Boolean).length > 2 ? "s" : ""} ready` : ""}.</p>}
             <div className="form-grid">
               <label className="full">Artwork name<input name="name" required defaultValue={editing?.name}/></label>
-              <label>Category<select name="category" required defaultValue={editing?.category ?? "Canvas Art"}><option>Canvas Art</option><option>Watercolour</option><option>Colour Pencil</option><option>Pencil Art</option><option>Graphic Art</option><option>Digital Art</option></select></label>
+              <div className="select-field"><span>Category</span><ModernSelect name="category" required defaultValue={editing?.category ?? "Canvas Art"} ariaLabel="Artwork category" options={["Canvas Art", "Watercolour", "Colour Pencil", "Pencil Art", "Graphic Art", "Digital Art"].map((value) => ({ value, label: value }))}/></div>
               <label>Size<input name="size" required placeholder="e.g. 60 × 45 cm" defaultValue={editing?.size}/></label>
               <label>Medium<input name="medium" required placeholder="e.g. Acrylic on canvas" defaultValue={editing?.medium}/></label>
               <label>Materials<input name="materials" required defaultValue={editing?.materials}/></label>

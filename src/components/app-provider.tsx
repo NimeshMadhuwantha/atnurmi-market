@@ -37,6 +37,30 @@ async function loadUserProfile(nextUser: User, role: "customer" | "artist") {
   };
 }
 
+function cleanSavedIds(value: unknown) {
+  return Array.isArray(value) ? [...new Set(value.map(String).filter(Boolean))].slice(0, 100) : [];
+}
+
+function readLocalSavedIds(key: string) {
+  try { return cleanSavedIds(JSON.parse(localStorage.getItem(key) ?? "[]")); }
+  catch { return []; }
+}
+
+async function loadRemoteSavedItems(nextUser: User) {
+  const response = await fetch("/api/saved-items", {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${await nextUser.getIdToken()}` },
+  });
+  if (!response.ok) throw new Error("Unable to load saved items.");
+  const result = await response.json() as { cart?: unknown; wishlist?: unknown };
+  const localCart = readLocalSavedIds("atnurmi-cart");
+  const localWishlist = readLocalSavedIds("atnurmi-wishlist");
+  return {
+    cart: [...new Set([...cleanSavedIds(result.cart), ...localCart])],
+    wishlist: [...new Set([...cleanSavedIds(result.wishlist), ...localWishlist])],
+  };
+}
+
 type AppState = {
   role: UserRole;
   setRole: (role: UserRole) => void;
@@ -55,6 +79,7 @@ type AppState = {
   cart: string[];
   wishlist: string[];
   addToCart: (art: Artwork) => void;
+  removeFromCart: (art: Artwork) => void;
   toggleWishlist: (art: Artwork) => void;
   toast: string;
 };
@@ -72,6 +97,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<string[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [savedReady, setSavedReady] = useState(false);
+  const [savedOwner, setSavedOwner] = useState<string | null>(null);
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -83,14 +109,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    try {
-      setCart(JSON.parse(localStorage.getItem("atnurmi-cart") ?? "[]"));
-      setWishlist(JSON.parse(localStorage.getItem("atnurmi-wishlist") ?? "[]"));
-    } finally { setSavedReady(true); }
+    const frame = requestAnimationFrame(() => {
+      setCart(readLocalSavedIds("atnurmi-cart"));
+      setWishlist(readLocalSavedIds("atnurmi-wishlist"));
+      setSavedReady(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => { if (savedReady) localStorage.setItem("atnurmi-cart", JSON.stringify(cart)); }, [cart, savedReady]);
   useEffect(() => { if (savedReady) localStorage.setItem("atnurmi-wishlist", JSON.stringify(wishlist)); }, [wishlist, savedReady]);
+
+  useEffect(() => {
+    if (!user || !savedReady || savedOwner !== user.uid) return;
+    const timer = window.setTimeout(() => {
+      void user.getIdToken().then((token) => fetch("/api/saved-items", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ cart, wishlist }),
+      })).then((response) => {
+        if (!response.ok) throw new Error("Saved items could not be synced.");
+      }).catch((error) => console.error("Unable to sync saved items", error));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [cart, wishlist, user, savedReady, savedOwner]);
 
   useEffect(() => {
     if (!firebaseAuth) {
@@ -100,6 +142,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return onAuthStateChanged(firebaseAuth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser) {
+        setSavedOwner(null);
         setProfile(null);
         setAccountRole("guest");
         setRole("guest");
@@ -112,7 +155,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const nextRole = token.claims.role === "artist" ? "artist" as const : "customer" as const;
         setAccountRole(nextRole);
         setRole(nextRole);
-        setProfile(await loadUserProfile(nextUser, nextRole));
+        const nextProfile = await loadUserProfile(nextUser, nextRole);
+        const savedItems = await loadRemoteSavedItems(nextUser).catch((error) => {
+          console.error("Unable to load Firebase saved items", error);
+          return { cart: readLocalSavedIds("atnurmi-cart"), wishlist: readLocalSavedIds("atnurmi-wishlist") };
+        });
+        setProfile(nextProfile);
+        setCart(savedItems.cart);
+        setWishlist(savedItems.wishlist);
+        setSavedOwner(nextUser.uid);
       } catch (error) {
         console.error("Unable to load the Firebase user profile", error);
         setAccountRole("customer");
@@ -123,6 +174,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           photoUrl: nextUser.photoURL ?? "",
           role: "customer",
         });
+        setSavedOwner(nextUser.uid);
       } finally {
         setAuthLoading(false);
       }
@@ -176,6 +228,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     announce(`${art.name} added to your cart`);
   }, [announce]);
 
+  const removeFromCart = useCallback((art: Artwork) => {
+    setCart((items) => items.filter((id) => id !== art.id));
+    announce(`${art.name} removed from your cart`);
+  }, [announce]);
+
   const toggleWishlist = useCallback((art: Artwork) => {
     setWishlist((items) => items.includes(art.id) ? items.filter((id) => id !== art.id) : [...items, art.id]);
     announce(wishlist.includes(art.id) ? "Removed from wishlist" : "Saved to wishlist");
@@ -184,8 +241,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({
     role, setRole: updateRole, accountRole, user, profile, updateProfile, authLoading, signInWithGoogle,
     logOut, toggleRoleView, theme, toggleTheme, authOpen, setAuthOpen,
-    cart, wishlist, addToCart, toggleWishlist, toast,
-  }), [role, updateRole, accountRole, user, profile, updateProfile, authLoading, signInWithGoogle, logOut, toggleRoleView, theme, toggleTheme, authOpen, cart, wishlist, addToCart, toggleWishlist, toast]);
+    cart, wishlist, addToCart, removeFromCart, toggleWishlist, toast,
+  }), [role, updateRole, accountRole, user, profile, updateProfile, authLoading, signInWithGoogle, logOut, toggleRoleView, theme, toggleTheme, authOpen, cart, wishlist, addToCart, removeFromCart, toggleWishlist, toast]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

@@ -16,7 +16,7 @@ const artistLinks = [["Dashboard", "/dashboard"], ["Orders", "/seller/orders"], 
 
 export function Header() {
   const pathname = usePathname();
-  const { role, user, profile, theme, toggleTheme, setAuthOpen, cart, wishlist } = useApp();
+  const { role, user, profile, toggleTheme, setAuthOpen, cart, wishlist } = useApp();
   const [open, setOpen] = useState(false);
   const links = role === "artist" ? artistLinks : customerLinks;
   const displayName = (profile?.displayName || user?.displayName || "").trim();
@@ -31,7 +31,7 @@ export function Header() {
         {links.map(([label, href]) => <Link key={href} href={href} className={pathname === href ? "active" : ""} onClick={() => setOpen(false)}>{label}</Link>)}
       </nav>
       <div className="header-actions">
-        <button className="icon-button theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <SunIcon /> : <MoonIcon />}</button>
+        <button className="icon-button theme-toggle" onClick={toggleTheme} aria-label="Toggle color theme"><span className="theme-icon theme-icon-sun"><SunIcon /></span><span className="theme-icon theme-icon-moon"><MoonIcon /></span></button>
         {role !== "artist" && <>
           <Link className="icon-button badge-wrap" href="/wishlist" aria-label="Wishlist"><HeartIcon />{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
           <Link className="icon-button badge-wrap" href="/cart" aria-label="Cart"><CartIcon />{cart.length > 0 && <b>{cart.length}</b>}</Link>

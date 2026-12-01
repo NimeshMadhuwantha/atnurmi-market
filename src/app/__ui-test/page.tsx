@@ -10,8 +10,8 @@ export default function UiTestLoginPage() {
   useEffect(() => {
     const token = window.location.hash.slice(1);
     if (!firebaseAuth || !token) {
-      setMessage("Test session is unavailable.");
-      return;
+      const timer = window.setTimeout(() => setMessage("Test session is unavailable."), 0);
+      return () => window.clearTimeout(timer);
     }
     void signInWithCustomToken(firebaseAuth, token)
       .then(() => window.location.replace("/my-arts"))

@@ -1,22 +1,22 @@
 import Link from "next/link";
-import { ArrowIcon, WhatsAppIcon } from "./icons";
+import { FacebookIcon, GlobeIcon, LinkedInIcon, MailIcon, WhatsAppIcon } from "./icons";
 import { BrandMark } from "./brand-mark";
 
-export function Footer() {
-  return (
-    <footer className="site-footer">
-      <div className="footer-cta">
-        <div><p className="eyebrow">A PIECE WORTH KEEPING</p><h2>Find art that feels<br />like it was made for you.</h2></div>
-        <Link href="/explore" className="button light">Explore the collection <ArrowIcon size={17} /></Link>
-      </div>
-      <div className="footer-grid">
-        <div><Link href="/" className="brand footer-brand"><BrandMark size={38}/><span>ATNURMI</span><small>MARKETPLACE</small></Link><p>Original artwork, thoughtful commissions, and direct connections with independent artists.</p><a className="whatsapp-link" href="https://wa.me/94769963432" target="_blank" rel="noreferrer"><WhatsAppIcon size={18} /> WhatsApp us</a></div>
-        <div><h3>Marketplace</h3><Link href="/explore">Explore art</Link><Link href="/artist-gigs">Meet artists</Link><Link href="/orders">Track orders</Link><Link href="/wishlist">Wishlist</Link></div>
-        <div><h3>Atnurmi</h3><Link href="/about">About us</Link><a href="https://www.atnurmi.com" target="_blank" rel="noreferrer">Main website</a><a href="mailto:atnurmi.info@gmail.com">Email us</a><Link href="/about#join">Join as an artist</Link></div>
-        <div><h3>Stay inspired</h3><p>Occasional new arrivals and artist stories. No clutter.</p><form className="newsletter"><label className="sr-only" htmlFor="newsletter-email">Email address</label><input id="newsletter-email" type="email" placeholder="Email address" /><button aria-label="Subscribe"><ArrowIcon /></button></form><div className="socials"><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">Pinterest</a></div></div>
-      </div>
-      <div className="footer-bottom"><span>© 2026 Atnurmi Marketplace. All rights reserved.</span><span>Made in Sri Lanka · Created for art everywhere.</span></div>
-    </footer>
-  );
-}
+const socialLinks = [
+  { label: "WhatsApp", href: "https://wa.me/94769963432", Icon: WhatsAppIcon },
+  { label: "Facebook", href: "https://www.facebook.com/atnurmi", Icon: FacebookIcon },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/atnurmi", Icon: LinkedInIcon },
+  { label: "Atnurmi website", href: "https://www.atnurmi.com", Icon: GlobeIcon },
+];
 
+export function Footer() {
+  return <footer className="site-footer">
+    <div className="footer-main">
+      <div className="footer-intro"><Link href="/" className="brand footer-brand"><BrandMark size={38}/><span>ATNURMI</span><small>MARKETPLACE</small></Link><p>Original artwork and direct connections with independent artists.</p><div className="footer-socials">{socialLinks.map(({ label, href, Icon }) => <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon size={18}/></a>)}</div></div>
+      <nav className="footer-links" aria-label="Marketplace links"><h2>Marketplace</h2><Link href="/explore">Explore art</Link><Link href="/artist-gigs">Meet artists</Link><Link href="/wishlist">Wishlist</Link><Link href="/cart">Cart</Link></nav>
+      <nav className="footer-links" aria-label="Atnurmi links"><h2>Atnurmi</h2><Link href="/about">About us</Link><Link href="/orders">Track orders</Link><Link href="/about#join">Join as an artist</Link><a href="https://www.atnurmi.com" target="_blank" rel="noreferrer">Main website</a></nav>
+      <div className="footer-contact"><p className="eyebrow">CONTACT US</p><h2>Let&apos;s talk about art.</h2><p>Questions about a piece, artist, or delivery? Send us an email and our team will help.</p><a className="button footer-email" href="https://mail.google.com/mail/?view=cm&fs=1&to=atnurmi.info@gmail.com" target="_blank" rel="noreferrer"><MailIcon size={17}/> Email atnurmi.info@gmail.com</a></div>
+    </div>
+    <div className="footer-bottom"><span>© 2026 Atnurmi Marketplace. All rights reserved.</span><span>Made in Sri Lanka · Created for art everywhere.</span></div>
+  </footer>;
+}
