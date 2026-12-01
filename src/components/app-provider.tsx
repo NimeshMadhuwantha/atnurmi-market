@@ -55,6 +55,7 @@ type AppState = {
   cart: string[];
   wishlist: string[];
   addToCart: (art: Artwork) => void;
+  removeFromCart: (art: Artwork) => void;
   toggleWishlist: (art: Artwork) => void;
   toast: string;
 };
@@ -176,6 +177,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     announce(`${art.name} added to your cart`);
   }, [announce]);
 
+  const removeFromCart = useCallback((art: Artwork) => {
+    setCart((items) => items.filter((id) => id !== art.id));
+    announce(`${art.name} removed from your cart`);
+  }, [announce]);
+
   const toggleWishlist = useCallback((art: Artwork) => {
     setWishlist((items) => items.includes(art.id) ? items.filter((id) => id !== art.id) : [...items, art.id]);
     announce(wishlist.includes(art.id) ? "Removed from wishlist" : "Saved to wishlist");
@@ -184,8 +190,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({
     role, setRole: updateRole, accountRole, user, profile, updateProfile, authLoading, signInWithGoogle,
     logOut, toggleRoleView, theme, toggleTheme, authOpen, setAuthOpen,
-    cart, wishlist, addToCart, toggleWishlist, toast,
-  }), [role, updateRole, accountRole, user, profile, updateProfile, authLoading, signInWithGoogle, logOut, toggleRoleView, theme, toggleTheme, authOpen, cart, wishlist, addToCart, toggleWishlist, toast]);
+    cart, wishlist, addToCart, removeFromCart, toggleWishlist, toast,
+  }), [role, updateRole, accountRole, user, profile, updateProfile, authLoading, signInWithGoogle, logOut, toggleRoleView, theme, toggleTheme, authOpen, cart, wishlist, addToCart, removeFromCart, toggleWishlist, toast]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
